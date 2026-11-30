@@ -33,3 +33,9 @@ Trim; required; ≤ 100 chars; no characters outside the BMP (emoji — column i
 - Edit screen: 404 on `GET :id` means the record vanished; 409 on POST/PATCH should show under the name field.
 - Product screen already reads `?service_vmp_id=`: link rows to `/business-rule/products?service_vmp_id=<id>` (CMS1 linked to its Product page the same way).
 - Deploy order: permission-sync → grant permissions → API → web 023.
+
+## Decisions recorded after code-review (clarify Q8, 2026-11-30)
+- Duplicate name check: case-insensitive but **accent-sensitive** ("Goi" ≠ "Gói"), no Unicode NFC/NFD normalisation; it cannot use an index (table is tiny).
+- `PATCH` with an unchanged name: no write, no audit, returns the existing record (the web editor skips the request too).
+- Audit INSERT stores `data_backup = null` (old API stored `''`).
+- Web shows a dedicated message for 403 (group lacks `service-vmp.*`); E2E blocks every non-GET request to any host other than the web dev server.
