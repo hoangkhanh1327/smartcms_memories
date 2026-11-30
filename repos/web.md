@@ -19,7 +19,8 @@ links:
   - contracts/product-plugin.md
   - contracts/service.md
   - contracts/userteam.md
-updated: '2026-11-26'
+  - contracts/service-vmp.md
+updated: '2026-11-30'
 ---
 # `smartcms` web — Frontend
 
@@ -243,3 +244,5 @@ neutral JSON contract (`contracts/content-edit.md`); images upload per slot via
 - Web no longer calls these API endpoints (API may drop in a separate feature; Channel screen `content/Channel/Info` and product-legacy `GET /user-team/:productId` still use their own paths): get-user-team-channel, get-tvod-options/:id, get-tstv-options/:id, update-user-team-channel-status, update-user-team-channel, delete-user-team-channel:id, get-user-team-service, update-user-team-service, get-detail/:id, get-user-team-subject, delete-user-team-subject/:id.
 - Env gotchas: web node_modules lacks `eslint-plugin-prettier`/`eslint-config-prettier` (lint with a temp config without them); a combined TS5 check over ~90 files needs `--max-old-space-size=3584` (default heap OOMs); in e2e, click hover-only ChannelTransferCard "+" is unreliable — use "Chọn tất cả".
 - Verified: vitest 25 files, TS5 combined (negative control), Playwright `business-rule-user-team` (6 mocked cases) + `business-rule-service` on Chromium and Firefox, desktop + mobile, writes blocked.
+
+- `src/modules/businessRule/ServiceVMP` (feature 023, route `/business-rule/service-vmp[/add|/edit/:id]`): rewritten on Mantine + `shared/tables` `NormalTable` + `@mantine/form`/Yup; contract `contracts/service-vmp.md`. No delete (dialog/Formik/slice/provider removed); list is not paginated (CMS1 has none) and ID/name link to `/business-rule/products?service_vmp_id=`. Reuses the existing RTK instance `rtkServiceVMPApi` (no new createApi); kept names for outside consumers: `useGetServicesVMPQuery` (returns the whole `{data: IServiceVMP[]}`), `useGetServicesVMPDetailQuery`, `useCreateServicesVMPMutation`, `useUpdateServicesVMPMutation`, `IServiceVMP`, default export. Create/update dispatch `selectQueriesApi.util.invalidateTags([{type:'ServiceVmpOptions'}])` so the shared lookup refreshes. Utils: `serviceVMPForm.ts` (Yup: trim, required, ≤100, no emoji — column is 3-byte utf8), `serviceVMPErrors.ts` (403 message + 400/409/422 → field error), `serviceVMPList.ts` (paths). Editor `ServiceVMPEditor` owns query/mutation; views are thin. E2E `e2e/tests/business-rule-service-vmp.spec.ts` (6 mock + 2 real GET-only, writes blocked) passes on Chromium + Firefox, desktop + mobile. Stage table `service_vmp` is empty — mock data in UI tests. Pending before deploy: permission-sync + grant `service-vmp.*` to groups 73/131/161.
