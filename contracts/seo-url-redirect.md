@@ -43,3 +43,10 @@ PK is composite `(id, url_from)`, **no unique on `url_from`** (API enforces it).
 
 ## Not verified
 Consumer of the table (public web) and whether it caches are unknown (no repo in ~/projects reads it); the feature does not invalidate any cache — ask the public-web owner before release. Insert/update/delete were never run against the shared DB (mocks only); GET list/filters are smoke-tested in T11.
+
+## Cập nhật 2026-12-03 — url_from là danh sách nhiều URL (Q11)
+- `url_from` có thể chứa nhiều URL nguồn ngăn bằng ',' cùng chuyển về một `url_to` (dữ liệu cũ id 26–29). Mọi quy tắc chạy theo từng phần tử.
+- Lưu: tách theo ',', chuẩn hóa từng phần tử (trim, bỏ / đầu-cuối), bỏ rỗng và trùng không phân biệt hoa/thường, ghép lại bằng ',' không khoảng trắng; tối đa 255 ký tự trên chuỗi lưu. `url_to` luôn một URL.
+- 409 khi một phần tử đã nằm trong url_from của dòng khác (FIND_IN_SET): "URL nguồn \"x\" đã tồn tại (cấu hình #id)". 400 khi một phần tử == url_to; vòng lặp khi chuỗi từ url_to quay lại bất kỳ phần tử nào.
+- Web: ô nhập mỗi URL một dòng (cũng nhận dấu phẩy); danh sách hiển thị mỗi URL một dòng.
+- Còn mở: bên đọc bảng có tách theo ',' như giả định không (Q8).
