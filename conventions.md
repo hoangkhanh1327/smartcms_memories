@@ -2,7 +2,7 @@
 title: Conventions
 tags:
   - conventions
-updated: '2026-10-28'
+updated: '2026-12-04'
 summary: >-
   Shared conventions, split into cross-repo (API + frontend), API-only and
   frontend-only parts. All four parts are now written.
@@ -360,3 +360,11 @@ second copy while one runs, and do not run it in parallel with a Playwright or J
 
 Exactly like the memory rule above, this is **mandatory**: skipping it is the same class of mistake
 as committing a new module without updating this memory.
+
+## Multi-select: layout hai cột (quyết định 2026-12-04)
+
+Mọi màn "chọn nhiều" (gán dịch vụ cho gói, kênh cho danh mục, ...) dùng bố cục hai cột **Chưa chọn / Đã chọn**: mỗi cột có ô lọc theo tên, huy hiệu số lượng và nút "Chọn tất cả / Xoá tất cả" chỉ tác động lên các dòng đang hiện.
+
+- Web: `@/components/shared/inputs` → `TransferColumns` (dòng chữ); `ChannelTransferList` cho kênh có logo.
+- Tuỳ chọn áp theo cả tập (vd. loại phí Tính phí/Miễn phí của dịch vụ trong gói) là MỘT ô chọn chung cho mọi mục đã chọn, không chọn riêng từng dòng; dữ liệu cũ lẫn lộn hiện "Hỗn hợp" tới khi người dùng chọn.
+- Tham chiếu: CMS1 `BusinessRule/Product/view.php` (Select | Selected).
